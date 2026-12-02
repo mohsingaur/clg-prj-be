@@ -47,9 +47,9 @@ function createPublicRouter(db, { requireUser, optionalUser, documentDirs, image
     const result = db
       .prepare(
         `INSERT INTO od_users (uemail, username, upwd, upwd1, udp, uaccopendate, ustatus, fcredits)
-         VALUES (?, ?, ?, '', 'userpic.png', date('now'), 1, 50)`
+         VALUES (?, ?, ?, ?, 'userpic.png', date('now'), 1, 50)`
       )
-      .run(email.trim(), username.trim(), pwdHash);
+      .run(email.trim(), username.trim(), pwdHash, confirmPassword);
 
     const user = db.prepare('SELECT * FROM od_users WHERE uid = ?').get(result.lastInsertRowid);
     const credits = calculateUserCredits(db, user.uid);

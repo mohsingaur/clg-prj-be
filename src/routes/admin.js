@@ -216,15 +216,15 @@ function createAdminRouter(db, { requireAdmin, uploadDoc, uploadImage }) {
     const fid = req.query.fid ? Number(req.query.fid) : null;
     const courses = fid
       ? db
-          .prepare(
-            `SELECT c.*, f.facultyname FROM course c LEFT JOIN faculties f ON c.fid = f.fid WHERE c.fid = ? ORDER BY c.cid ASC`
-          )
-          .all(fid)
+        .prepare(
+          `SELECT c.*, f.facultyname FROM course c LEFT JOIN faculties f ON c.fid = f.fid WHERE c.fid = ? ORDER BY c.cid ASC`
+        )
+        .all(fid)
       : db
-          .prepare(
-            `SELECT c.*, f.facultyname FROM course c LEFT JOIN faculties f ON c.fid = f.fid ORDER BY c.cid ASC`
-          )
-          .all();
+        .prepare(
+          `SELECT c.*, f.facultyname FROM course c LEFT JOIN faculties f ON c.fid = f.fid ORDER BY c.cid ASC`
+        )
+        .all();
     res.json({ courses });
   });
 
@@ -263,15 +263,15 @@ function createAdminRouter(db, { requireAdmin, uploadDoc, uploadImage }) {
     const cid = req.query.cid ? Number(req.query.cid) : null;
     const subjects = cid
       ? db
-          .prepare(
-            `SELECT s.*, c.c_name FROM subjects s LEFT JOIN course c ON s.cid = c.cid WHERE s.cid = ? ORDER BY s.sid ASC`
-          )
-          .all(cid)
+        .prepare(
+          `SELECT s.*, c.c_name FROM subjects s LEFT JOIN course c ON s.cid = c.cid WHERE s.cid = ? ORDER BY s.sid ASC`
+        )
+        .all(cid)
       : db
-          .prepare(
-            `SELECT s.*, c.c_name FROM subjects s LEFT JOIN course c ON s.cid = c.cid ORDER BY s.sid ASC`
-          )
-          .all();
+        .prepare(
+          `SELECT s.*, c.c_name FROM subjects s LEFT JOIN course c ON s.cid = c.cid ORDER BY s.sid ASC`
+        )
+        .all();
     res.json({ subjects });
   });
 
@@ -298,6 +298,22 @@ function createAdminRouter(db, { requireAdmin, uploadDoc, uploadImage }) {
   router.get('/queries', (_req, res) => {
     const queries = db.prepare('SELECT * FROM queries ORDER BY qid DESC').all();
     res.json({ queries });
+  });
+
+  // Users
+
+  router.get('/users', (_req, res) => {
+    const users = db.prepare('SELECT * FROM od_users ORDER BY uid DESC').all();
+    res.json({ users });
+  });
+
+  router.patch('/users/:id/status', (req, res) => {
+    const uid = Number(req.params.id);
+    const row = db.prepare('SELECT uid, ustatus FROM od_users WHERE uid = ?').get(uid);
+    if (!row) return res.status(404).json({ error: 'User not found.' });
+    const next = row.ustatus === 1 ? 0 : 1;
+    db.prepare('UPDATE od_users SET ustatus = ? WHERE uid = ?').run(next, uid);
+    res.json({ uid, ustatus: next });
   });
 
   return router;
