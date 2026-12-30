@@ -5,14 +5,18 @@
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {
+    "setup": "SETUP_PRESET=node_modules/@nodejs/app-setup-kit/presets/default.preset.js app-setup",
+    "setup:status": "SETUP_PRESET=node_modules/@nodejs/app-setup-kit/presets/default.preset.js app-setup status",
+    "setup:reset": "SETUP_PRESET=node_modules/@nodejs/app-setup-kit/presets/default.preset.js app-setup reset",
     "start": "nodemon src/server.js",
     "dev": "nodemon --watch src/server.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.21.2",
-    "multer": "^1.4.5-lts.1",
+    "@nodejs/app-setup-kit": "file:../../../nodejs/app-setup-kit/nodejs-app-setup-kit-1.0.0.tgz",
+    "cors": "^2.8.6",
+    "express": "^4.22.3",
+    "multer": "^1.4.5-lts.2",
     "nodemon": "^3.1.14"
   },
   "allowScripts": {
